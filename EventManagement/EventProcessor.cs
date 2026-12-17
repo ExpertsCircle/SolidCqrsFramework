@@ -26,10 +26,18 @@ public class EventProcessor
 
     public async Task ProcessEventAsync(Type eventType, dynamic message)
     {
+        // Never log the event itself: event payloads carry personal data (emails, LinkedIn profiles).
+        object eventMessage = message;
+        var eventId = EventLogMetadata.EventId(eventMessage);
+        var aggregateId = EventLogMetadata.AggregateId(eventMessage);
+        var correlationId = EventLogMetadata.CorrelationId(eventMessage);
+
         _logger.LogInformationWithObject("Processing Event in EventProcessor", new
         {
-            EventName = eventType,
-            Message = message
+            EventName = eventType.Name,
+            EventId = eventId,
+            AggregateId = aggregateId,
+            CorrelationId = correlationId
         });
 
         var decoratedHandlers = GetDecoratedHandlers(eventType);
@@ -40,7 +48,9 @@ public class EventProcessor
             _logger.LogInformationWithObject("No decorator handlers found for event",
                 new
                 {
-                    EventName = eventType.Name
+                    EventName = eventType.Name,
+                    EventId = eventId,
+                    AggregateId = aggregateId
                 });
         }
 
@@ -54,7 +64,9 @@ public class EventProcessor
                     new
                     {
                         EventName = eventType.Name,
-                        HandlerName = handler.GetType().Name,
+                        HandlerName = (string)handler.GetType().Name,
+                        EventId = eventId,
+                        AggregateId = aggregateId
                     });
             }
             catch (DomainException ex)
@@ -62,7 +74,10 @@ public class EventProcessor
                 _logger.LogWarningWithObject(ex.Message, new
                 {
                     EventName = eventType.Name,
-                    HandlerName = handler.GetType().Name,
+                    HandlerName = (string)handler.GetType().Name,
+                    EventId = eventId,
+                    AggregateId = aggregateId,
+                    ExceptionType = ex.GetType().Name,
                     ExceptionDetails = ex.InnerException?.Message ?? ex.Message
                 });
                 throw;
@@ -99,8 +114,9 @@ public class EventProcessor
 
         _logger.LogInformationWithObject("Found decorated handlers for event", new
         {
-            EventName = eventType,
-            DecoratedHandlers = decoratedHandlers.Select(x => x.GetType().Name)
+            EventName = eventType.Name,
+            Count = decoratedHandlers.Count,
+            DecoratedHandlers = decoratedHandlers.Select(x => x.GetType().Name).ToList()
         });
 
         return decoratedHandlers;

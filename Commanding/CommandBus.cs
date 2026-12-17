@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Amazon.S3;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SolidCqrsFramework.Exceptions;
@@ -22,10 +21,10 @@ namespace SolidCqrsFramework.Commanding
         {
             using (_logger.BeginScope($"Handling Command {command.GetType().Name}", new { CommandName = command.GetType().Name }))
             {
+                // Never log the command itself: commands carry personal data (emails, LinkedIn profiles).
                 _logger.LogInformationWithObject("Handling Command details", new
                 {
-                    CommandName = command.GetType().Name,
-                    Message = command
+                    CommandName = command.GetType().Name
                 });
 
                 using var scope = _serviceProvider.CreateScope();
@@ -37,6 +36,7 @@ namespace SolidCqrsFramework.Commanding
 
                 _logger.LogInformationWithObject("Found handler for command", new
                 {
+                    CommandName = command.GetType().Name,
                     HandlerName = handler.GetType().Name
                 });
 
@@ -71,6 +71,8 @@ namespace SolidCqrsFramework.Commanding
                     _logger.LogErrorWithObject(e, e.Message, new
                     {
                         CommandName = command.GetType().Name,
+                        HandlerName = handler.GetType().Name,
+                        ExceptionType = e.GetType().Name,
                         InnerErrorMessage = e.InnerException?.Message,
                     });
                     throw;
@@ -78,6 +80,7 @@ namespace SolidCqrsFramework.Commanding
 
                 _logger.LogInformationWithObject("Command handling was successful", new
                 {
+                    CommandName = command.GetType().Name,
                     HandlerName = handler.GetType().Name
                 });
             }
@@ -100,7 +103,8 @@ namespace SolidCqrsFramework.Commanding
             {
                 _logger.LogInformationWithObject("Found validator for command", new
                 {
-                    ValidatorName = validator.GetType().Name
+                    CommandName = commandType.Name,
+                    ValidatorName = (string)validator.GetType().Name
                 });
 
                 await validator.Validate(command);

@@ -12,7 +12,9 @@
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>CQRS, EventSourcing</PackageTags>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-    <Version>1.1.0.18</Version>
+    <Version>1.1.0.19</Version>
+    <!-- The test project and local worktrees live under this folder; keep them out of the library. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;.wt/**</DefaultItemExcludes>
   </PropertyGroup>
 
     <ItemGroup>

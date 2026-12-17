@@ -33,9 +33,13 @@ namespace SolidCqrsFramework.EventManagement
                 }
                 catch (Exception e)
                 {
+                    // Log type names only: serializing the handler (or the event) could write personal data.
                     _logger.LogErrorWithObject(e, "Error Publishing event", new
                     {
-                        eventHandler
+                        EventName = evenType.Name,
+                        HandlerName = (string)eventHandler.GetType().Name,
+                        EventId = EventLogMetadata.EventId(@event),
+                        AggregateId = EventLogMetadata.AggregateId(@event)
                     });
                     throw;
                 }

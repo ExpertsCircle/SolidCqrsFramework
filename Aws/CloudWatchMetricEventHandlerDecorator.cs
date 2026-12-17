@@ -47,11 +47,14 @@ namespace SolidCqrsFramework.Aws
             }
 
 
+            // Never log the event itself: event payloads carry personal data (emails, LinkedIn profiles).
             var dataToLog = new
             {
                 EventName = @event.GetType().Name,
                 HandlerName = _innerHandler.GetType().Name,
-                Payload = @event
+                EventId = EventLogMetadata.EventId(@event),
+                AggregateId = EventLogMetadata.AggregateId(@event),
+                CorrelationId = EventLogMetadata.CorrelationId(@event)
             };
 
             _logger.LogInformationWithObject("Handling event in event handler", dataToLog);
@@ -71,11 +74,7 @@ namespace SolidCqrsFramework.Aws
                 throw;
             }
 
-            _logger.LogInformationWithObject("Event handling Successful", new
-            {
-                EventName = @event.GetType().Name,
-                HandlerName = _innerHandler.GetType().Name
-            });
+            _logger.LogInformationWithObject("Event handling Successful", dataToLog);
 
             if (!_isInMemoryHandler)
             {

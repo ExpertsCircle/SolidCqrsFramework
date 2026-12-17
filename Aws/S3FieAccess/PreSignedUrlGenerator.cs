@@ -21,7 +21,8 @@ namespace SolidCqrsFramework.Aws.S3FieAccess
 
         public IList<PreSignedFile> Generate(string bucketName, IList<string> objectKeys, int expireFileInDays, string pathPrefix)
         {
-            _logger.LogTraceWithObject("Generating pre-signed URL", new { bucketName, pathPrefix, FilesToSign = objectKeys.ToList() });
+            // Object keys (file names) and signed URLs are not logged: they can name a person and grant access.
+            _logger.LogTraceWithObject("Generating pre-signed URL", new { bucketName, FileCount = objectKeys.Count, expireFileInDays });
             var preSignedFiles = new List<PreSignedFile>();
 
             foreach (var objectKey in objectKeys)
@@ -39,7 +40,7 @@ namespace SolidCqrsFramework.Aws.S3FieAccess
                 try
                 {
                     var urlString = _s3Client.GetPreSignedURL(request);
-                    _logger.LogTraceWithObject("Generated pre-signed URL", new { urlString });
+                    _logger.LogTraceWithObject("Generated pre-signed URL", new { bucketName, validUntil });
 
                     var preSignedFile = new PreSignedFile
                     {
