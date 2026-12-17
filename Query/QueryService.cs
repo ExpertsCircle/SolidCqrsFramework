@@ -51,7 +51,7 @@ namespace SolidCqrsFramework.Query
 
         private object GetHandler<TResult>(IQuerySpec<TResult> querySpec, IServiceProvider scopedProvider)
         {
-            _logger.LogInformationWithObject("Handlers in dictionary", new { Count = _dict.Keys.Count, Keys = _dict.Keys.Select(k => k.FullName).ToList() });
+            _logger.LogTraceWithObject("Handlers in dictionary", new { Count = _dict.Keys.Count, Keys = _dict.Keys.Select(k => k.FullName).ToList() });
 
             var queryType = querySpec.GetType();
             var handlerType = typeof(IQueryHandler<,>).MakeGenericType(queryType, typeof(TResult));

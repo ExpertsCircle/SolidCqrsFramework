@@ -207,7 +207,7 @@ namespace SolidCqrsFramework.Tests
 
             var handling = _logs.Single(LogLevel.Information, "Handling query in QueryService");
             Assert.Contains(nameof(FindPersonQuery), handling.Message);
-            _logs.Single(LogLevel.Information, "Handlers in dictionary");
+            _logs.Single(LogLevel.Trace, "Handlers in dictionary");
             _logs.AssertNoPayloadLogged();
         }
 
